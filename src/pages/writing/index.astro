@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../data/articles';
+const posts = (await getArticles()).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+---
+<Base title="Writing" description="Notes on delivery, security and governance.">
+  <h1>Writing</h1>
+  <p class="lead">Notes on delivery, security and governance.</p>
+  {posts.length === 0 ? <p>No articles published yet.</p> : (
+    <ul class="rows posts">
+      {posts.map(({ id, data }) => (
+        <li><a href={`/writing/${id}/`}><h3>{data.title}</h3><span class="tag">{data.topic}</span><p>{data.summary}</p></a></li>
+      ))}
+    </ul>
+  )}
+</Base>

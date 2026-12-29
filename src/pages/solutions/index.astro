@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.number.localeCompare(b.data.number));
+---
+<Base title="Solutions" description="Solutions for delivery, security and platform migration.">
+  <h1>Solutions</h1>
+  <ul class="rows">
+    {solutions.map(({ id, data }) => (
+      <li><a href={`/solutions/${id}/`}><Icon name={data.icon} /><h3>{data.title}</h3><p>{data.summary}</p></a></li>
+    ))}
+  </ul>
+</Base>

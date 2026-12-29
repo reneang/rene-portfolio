@@ -1,0 +1,32 @@
+---
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+const { title, description } = Astro.props;
+const nav = [['/', 'About'], ['/solutions/', 'Solutions'], ['/writing/', 'Writing']];
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} | Irene Angreini</title>
+  <meta name="description" content={description}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header><div class="wrap">
+    <a class="brand" href="/"><Icon name="mark-emblem" />Irene Angreini</a>
+    <nav aria-label="Main">
+      {nav.map(([href, label]) => (
+        <a href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+  </div></header>
+  <main class="wrap" id="main"><slot /></main>
+  <footer><div class="wrap">
+    <a href="https://www.linkedin.com/in/ireneribkang" rel="noopener">linkedin.com/in/ireneribkang</a>&nbsp;
+    <a href="mailto:ireneribkang@gmail.com">ireneribkang@gmail.com</a>&nbsp; Tangerang, Indonesia
+  </div></footer>
+</body>
+</html>

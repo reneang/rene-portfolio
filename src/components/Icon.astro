@@ -1,0 +1,7 @@
+---
+const files = import.meta.glob<string>('../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+const { name } = Astro.props;
+const svg = files[`../icons/${name}.svg`];
+if (!svg) throw new Error(`Unknown icon "${name}". Use a file name from src/icons.`);
+---
+<Fragment set:html={svg.replace('width="48" height="48"', 'aria-hidden="true"')} />

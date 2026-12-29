@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import logos from '../../data/logos.json';
+
+export async function getStaticPaths() {
+  return (await getCollection('solutions')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const logo = (name: string) => (logos as Record<string, string>)[name];
+---
+<Base title={d.title} description={d.summary}>
+  <section class="band"><div class="hero"><div>
+    <span class="pill">Solution {d.number}</span>
+    <h1>{d.title}</h1>
+    <p class="tagline">{d.summary}</p>
+    <div class="actions"><a class="btn alt" href="/solutions/">All solutions</a></div>
+  </div><div class="big"><Icon name={d.icon} /></div></div></section>
+
+  {d.problem && (
+    <section class="band"><span class="pill">The problem</span><h2>{d.problem.heading}</h2>
+      <div class="duo"><div class="frame"><h3>What goes wrong</h3><p>{d.problem.bad}</p></div><div class="frame"><h3>The idea</h3><p>{d.problem.idea}</p></div></div>
+    </section>
+  )}
+
+  {d.diagram && (
+    <section class="band"><span class="pill">Big picture</span><h2>Solution diagram</h2>
+      <div class="hld">
+        {d.diagram.columns.map((col, i) => (
+          <>
+            {i > 0 && <div class="hlink">{d.diagram!.links[i - 1]}</div>}
+            <div class="zone"><h3>{col.name}</h3><ul>
+              {col.nodes.map((n) => <li><div><Icon name={n.icon} /><span><b>{n.title}</b><small>{n.text}</small></span></div></li>)}
+            </ul></div>
+          </>
+        ))}
+      </div>
+      <p class="hbase">{d.diagram.base}</p>
+    </section>
+  )}
+
+  <Content />
+
+  {d.walkthrough && (
+    <section class="band"><span class="pill">Walkthrough</span><h2>{d.walkthrough.title}</h2>
+      <ol class="line">
+        {d.walkthrough.steps.map((s, i) => <li><button type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'}><Icon name={s.icon} /><span>{s.title}</span></button></li>)}
+      </ol>
+      <div class="record"><Icon name="evidence" /><span>{d.walkthrough.record}</span></div>
+      <div aria-live="polite">
+        {d.walkthrough.steps.map((s, i) => (
+          <div class="frame step" data-panel={i}><h3>{s.title}</h3><p>{s.text}</p>{s.stops && <p class="stop">{s.stops}</p>}</div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {d.second && (
+    <section class="band"><span class="pill">{d.second.label}</span><h2>{d.second.title}</h2><p>{d.second.text}</p>
+      <ol class="layers">{d.second.layers.map((l) => <li><Icon name={l.icon} /><strong>{l.title}</strong><span>{l.text}</span></li>)}</ol>
+    </section>
+  )}
+
+  {d.phases && (
+    <section class="band"><span class="pill">Phases</span><h2>How to get there</h2>
+      <ol class="phases">{d.phases.map((p, i) => <li class="frame"><Icon name={p.icon} /><small>Phase {i + 1}</small><h3>{p.title}</h3><p>{p.text}</p></li>)}</ol>
+    </section>
+  )}
+
+  {d.questions && (
+    <section class="band"><span class="pill">Questions</span><h2>Hard questions</h2>
+      <div class="trio">{d.questions.map((q) => <div class="frame"><h3>{q.q}</h3><p>{q.a}</p></div>)}</div>
+    </section>
+  )}
+
+  {d.tools && (
+    <section class="band"><span class="pill">Tooling</span><h2>Tools it can run on</h2>
+      <div class="duo">
+        {d.tools.map((t) => (
+          <div class="frame"><h3>{t.title}</h3>
+            <ul class="kit">{t.names.map((n) => <li>{logo(n) && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={logo(n)} /></svg>}{n}</li>)}</ul>
+            <p>{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script src="../../scripts/walkthrough.ts"></script>
